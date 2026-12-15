@@ -26,11 +26,14 @@ def main() -> None:
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(payload)
     except OSError:
-        with open("entry.txt", "w", encoding="utf-8", newline="\n") as f:
+        path = "entry.txt"
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(payload)
-    # Read-back self-check: what landed on disk is exactly the line.
-    written = payload
-    assert written == LINE + "\n"
+    # Read-back self-check: reopen the file we actually wrote and
+    # confirm the bytes on disk are exactly the intended payload.
+    with open(path, "rb") as f:
+        on_disk = f.read()
+    assert on_disk == payload.encode("utf-8"), on_disk
     print(LINE)
 
 
